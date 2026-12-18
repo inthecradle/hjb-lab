@@ -40,7 +40,7 @@ Use **2D / 3D** in STATE SPACE to switch between contours and a height field whi
 
 Trajectories and arrows are overlaid on the displayed time slice. Their heights reflect that slice at each location, not historical values at each trajectory time or accumulated costs.
 
-Switch between the value `W` and running cost `V₀`, move the initial state or goal, and adjust the time horizon, terminal weight, environmental drift, running cost, and target radius. Changes to the model parameters restart the backward computation from the terminal condition. Selecting a colored term in an equation highlights its corresponding diagram.
+Switch between the value `W` and running cost `V₀`, move the initial state or goal, and adjust the time horizon, terminal weight, environmental drift, running cost, and target radius. Changes to the goal or model parameters restart the backward computation from the terminal condition. Selecting a colored term in an equation highlights its corresponding diagram.
 
 ## Mathematical model and its scope
 
@@ -65,14 +65,17 @@ Reference: [苫米地未来原点認知時間理論 — Theorem 8 and Appendix A
 
 ## Verification
 
-The numerical checks require Node.js, with no additional packages. Run this command from the `HJB-Lab` directory:
+The automated checks require Node.js, with no additional packages. Run these commands from the `HJB-Lab` directory:
 
 ```bash
 node tests/solver-check.js
 node tests/surface3d-check.js
+node tests/map-renderer-check.js
 ```
 
-The checks cover five scenarios: default settings, a short horizon, a moved goal, a point target with a low terminal penalty, and reversed drift with a long horizon. They verify finite values, Bellman updates at grid points, trajectory updates and bounds, and policy changes when the goal moves.
+- `tests/solver-check.js`: Covers five scenarios (default settings, a short horizon, a moved goal, a point target with a low terminal penalty, and reversed drift with a long horizon), verifying finite values, Bellman updates at grid points, trajectory updates and bounds, and policy changes when the goal moves.
+- `tests/surface3d-check.js`: Verifies 3D projection for flat, sloped, and steep surfaces, height ordering under a fixed scale, desktop/mobile bounds across camera extrema, visible-mesh picking, and rejection of invalid values.
+- `tests/map-renderer-check.js`: Verifies 2D/3D map rendering at desktop and mobile dimensions, background and cost-grid cache reuse and invalidation, picking, and forward-playback overlays.
 
 For a browser check, select “最後の一手を考える” → “現在まで計算”. The app switches to “現在から実行” automatically; press “方策を実行” to start playback. A short horizon can leave a nonzero distance to the target, illustrating that arrival is not guaranteed.
 
@@ -84,7 +87,7 @@ Repository: [inthecradle/hjb-lab](https://github.com/inthecradle/hjb-lab)
 
 GitHub Pages serves `index.html`, JavaScript, and CSS from the root of the `main` branch. No build step is required; pushing to `main` automatically updates the published site.
 
-In the publishing repository, set **Settings → Pages → Source** to **Deploy from a branch**, with branch `main` and folder `/(root)`. Before pushing updates, run the checks described above: `node tests/solver-check.js` and `node tests/surface3d-check.js`.
+In the publishing repository, set **Settings → Pages → Source** to **Deploy from a branch**, with branch `main` and folder `/(root)`. Before pushing updates, run the checks described above: `node tests/solver-check.js`, `node tests/surface3d-check.js`, and `node tests/map-renderer-check.js`.
 
 ## Files
 
@@ -96,9 +99,11 @@ In the publishing repository, set **Settings → Pages → Source** to **Deploy 
 | `series.js` | Shared series UI interactions |
 | `solver.js` | Dynamics, costs, Bellman computation, policies, and forward simulation; also usable from Node.js |
 | `surface3d.js` | 3D surface projection, rendering, and picking |
-| `tests/surface3d-check.js` | Checks for 3D projection and picking |
-| `app.js` | User interactions, visualization, time selection, and playback |
+| `map-renderer.js` | 2D/3D state-space map rendering, background caching, overlays, and picking |
+| `app.js` | State management, UI updates, user interactions, time selection, and playback (including optional WebMCP tool registration) |
 | `tests/solver-check.js` | Numerical checks for Bellman updates and boundary cases |
+| `tests/surface3d-check.js` | Checks for 3D projection and picking |
+| `tests/map-renderer-check.js` | Checks for map rendering, cache lifecycle, picking, and playback overlays |
 
 ## Cognitive Dynamics Series
 

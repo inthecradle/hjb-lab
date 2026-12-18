@@ -40,7 +40,7 @@ STATE SPACEの「2D／3D」で、等高線と立体地形を切り替えられ�
 
 軌跡や矢印は、表示中の時刻の地形へ重ねています。軌跡の高さは各地点を表示時刻で評価した値であり、過去の時刻ごとの価値や累積コストではありません。
 
-「価値 W／負荷 V₀」の切替、初期状態・ゴールの移動、期限・終端重み・環境の流れ・負荷・目標半径のスライダーを使えます。変更後は終端から再計算します。数式の色付き項を押すと対応する図を強調します。
+「価値 W／負荷 V₀」の切替、初期状態・ゴールの移動、期限・終端重み・環境の流れ・負荷・目標半径のスライダーを使えます。ゴールや条件を変更すると終端から再計算します。数式の色付き項を押すと対応する図を強調します。
 
 ## 数理モデルと原式の関係
 
@@ -63,14 +63,17 @@ Wₖ(x) = min_{u∈U} [ V₀(x,tₖ) Δt + Wₖ₊₁(x + Δt f(x,u,tₖ)) ]
 
 ## 動作確認
 
-数値計算の確認には Node.js を使用します。追加パッケージは不要です。`HJB-Lab` フォルダで実行します。
+自動チェックには Node.js を使用します。追加パッケージは不要です。`HJB-Lab` フォルダで実行します。
 
 ```bash
 node tests/solver-check.js
 node tests/surface3d-check.js
+node tests/map-renderer-check.js
 ```
 
-既定条件、短い期限、ゴールの移動、点目標と低い終端重み、逆向きの流れと長い期限の5条件を確認します。価値の有限性、格子点でのベルマン更新、軌道の更新と境界内への保持、ゴール変更による方策の変化を検証します。
+- `tests/solver-check.js`：既定条件、短い期限、ゴールの移動、点目標と低い終端重み、逆向きの流れと長い期限の5条件を確認します。価値の有限性、格子点でのベルマン更新、軌道の更新と境界内への保持、ゴール変更による方策の変化を検証します。
+- `tests/surface3d-check.js`：定数・傾斜・急峻な地形の3D投影、高さ尺度の順序、PC・スマホ寸法と視点端での描画範囲、可視面のクリック判定、不正値の拒否を確認します。
+- `tests/map-renderer-check.js`：PC・スマホ寸法での2D/3D描画、背景・負荷格子のキャッシュ再利用と無効化、クリック判定、前向き再生中の重ね描きを確認します。
 
 ブラウザでは「最後の一手を考える」→「現在まで計算」で「現在から実行」へ自動で切り替わります。「方策を実行」を押して再生します。短い期限では目標に届かない場合があることも、残り距離から確認できます。
 
@@ -82,7 +85,7 @@ node tests/surface3d-check.js
 
 GitHub Pagesで、`main` ブランチのルートにある `index.html`・JavaScript・CSSを配信しています。ビルドは不要で、`main` へのpushで公開サイトが自動更新されます。
 
-公開用リポジトリの「Settings → Pages → Source」は「Deploy from a branch」、Branchは `main` / `/(root)` に設定します。更新前の動作確認には、上記の `node tests/solver-check.js` と `node tests/surface3d-check.js` を使用します。
+公開用リポジトリの「Settings → Pages → Source」は「Deploy from a branch」、Branchは `main` / `/(root)` に設定します。更新前の動作確認には、上記の `node tests/solver-check.js`・`node tests/surface3d-check.js`・`node tests/map-renderer-check.js` を使用します。
 
 ## ファイル構成
 
@@ -94,9 +97,11 @@ GitHub Pagesで、`main` ブランチのルートにある `index.html`・JavaSc
 | `series.js` | シリーズ共通UIの操作 |
 | `solver.js` | 力学系、コスト、ベルマン逆算、方策、前向き実行。Node.js からも読み込める |
 | `surface3d.js` | 3D地形の投影・描画・クリック地点の判定 |
-| `tests/surface3d-check.js` | 3D投影と地点選択の確認 |
-| `app.js` | ユーザー操作、可視化、時刻移動、再生 |
+| `map-renderer.js` | 2D/3D状態空間マップの描画、背景キャッシュ、重ね描き、クリック判定 |
+| `app.js` | 状態管理、UI更新、ユーザー操作、時刻移動、再生（対応環境では WebMCP ツール登録を含む） |
 | `tests/solver-check.js` | ベルマン更新と端点ケースの簡易チェック |
+| `tests/surface3d-check.js` | 3D投影と地点選択の確認 |
+| `tests/map-renderer-check.js` | マップ描画、キャッシュ、地点選択、再生オーバーレイの確認 |
 
 ## Cognitive Dynamics Series
 
